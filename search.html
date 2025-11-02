@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let Me Ecosia That For You</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .instruction {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .instruction h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .instruction p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .instruction ol {
+            text-align: left;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .instruction li {
+            color: #555;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+
+        .search-demo {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        .ecosia-logo {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        #searchInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            outline: none;
+            color: #333;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background: #333;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .message {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            font-size: 1.3em;
+            color: #333;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease-out;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .tree-counter {
+            margin-top: 20px;
+            font-size: 2em;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .tree-counter.show {
+            opacity: 1;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="instruction">
+        <h1>🌳 Let Me Ecosia That For You!</h1>
+        <p>Here's how you can search for yourself:</p>
+        <ol>
+            <li>Navigate to <strong>ecosia.org</strong></li>
+            <li>Enter your search query</li>
+            <li>Click search and behold the results</li>
+            <li><em>(Plus you'll plant trees while doing it!)</em></li>
+        </ol>
+    </div>
+
+    <div class="search-demo">
+        <div class="search-box">
+            <span class="ecosia-logo">🌱</span>
+            <span id="searchInput"></span>
+            <span class="cursor"></span>
+        </div>
+        <div class="message" id="message">Was that so hard? 🌳</div>
+        <div class="tree-counter" id="treeCounter">🌳</div>
+    </div>
+
+    <script>
+        // Get the query from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const query = urlParams.get('q') || 'how to search';
+
+        const searchInput = document.getElementById('searchInput');
+        const message = document.getElementById('message');
+        const treeCounter = document.getElementById('treeCounter');
+        
+        let currentIndex = 0;
+        
+        // Type out the search query
+        function typeQuery() {
+            if (currentIndex < query.length) {
+                searchInput.textContent += query[currentIndex];
+                currentIndex++;
+                setTimeout(typeQuery, 100);
+            } else {
+                // Show the sassy message
+                setTimeout(() => {
+                    message.classList.add('show');
+                    
+                    // Show tree animation
+                    setTimeout(() => {
+                        treeCounter.classList.add('show');
+                        let trees = 1;
+                        const treeInterval = setInterval(() => {
+                            if (trees < 5) {
+                                trees++;
+                                treeCounter.textContent = '🌳'.repeat(trees);
+                            } else {
+                                clearInterval(treeInterval);
+                                
+                                // Redirect to Ecosia
+                                setTimeout(() => {
+                                    window.location.href = `https://www.ecosia.org/search?q=${encodeURIComponent(query)}`;
+                                }, 1000);
+                            }
+                        }, 200);
+                    }, 1000);
+                }, 500);
+            }
+        }
+
+        // Start typing after a short delay
+        setTimeout(typeQuery, 1000);
+    </script>
+</body>
+</html>
